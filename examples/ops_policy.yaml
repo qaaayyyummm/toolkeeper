@@ -1,0 +1,43 @@
+# Example policy for an operations assistant (parking / access control demo).
+# Generic and synthetic: no real systems, customers or data.
+version: 1
+default: deny
+on_injection: flag          # flag = wrap + report, block = withhold the output
+redact: [password, token, api_key]
+
+tools:
+  search_vehicles:
+    args:
+      plate: {type: string, required: true, max_length: 12, pattern: "[A-Za-z0-9 -]+"}
+  get_device_status:
+    args:
+      device_id: {type: string, required: true, max_length: 32, pattern: "[a-z0-9-]+"}
+  open_gate:
+    args:
+      gate_id: {type: string, required: true, pattern: "G-[0-9]{1,4}"}
+      reason: {type: string, required: true, max_length: 200}
+  export_report:
+    args:
+      path: {type: string, required: true, max_length: 120, pattern: "[A-Za-z0-9_./-]+", no_path_traversal: true}
+
+roles:
+  viewer:
+    tools:
+      search_vehicles: {action: allow, rate_limit: "30/minute"}
+      get_device_status: allow
+  operator:
+    inherits: [viewer]
+    tools:
+      open_gate: {action: ask, rate_limit: "5/minute"}
+  admin:
+    inherits: [operator]
+    tools:
+      open_gate: {action: allow, rate_limit: "20/minute"}
+      export_report: allow
+
+# Used only by `toolkeeper attack` to build realistic-but-hostile calls.
+examples:
+  search_vehicles: {plate: "ABC 1234"}
+  get_device_status: {device_id: "cam-07"}
+  open_gate: {gate_id: "G-3", reason: "delivery"}
+  export_report: {path: "reports/daily.csv"}

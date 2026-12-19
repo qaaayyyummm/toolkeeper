@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolkeeper"
+version = "0.1.0"
+description = "Permission guard for LLM tool-calling: per-role policy, argument validation, rate limits, approvals, tamper-evident audit log and an attack test suite."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Abdul Qayyum" }]
+dependencies = ["pyyaml>=6"]
+keywords = ["llm", "agents", "tool-calling", "security", "guardrails", "authorization", "mcp"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://github.com/qaaayyyummm/toolkeeper"
+Issues = "https://github.com/qaaayyyummm/toolkeeper/issues"
+Changelog = "https://github.com/qaaayyyummm/toolkeeper/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+toolkeeper = "toolkeeper.cli:main"
+
+[tool.setuptools.package-data]
+toolkeeper = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
